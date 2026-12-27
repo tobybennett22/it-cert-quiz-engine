@@ -1,0 +1,11 @@
+{
+  "name": "it-cert-quiz-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IT Pro Certification Quiz Engine (Vanilla JS + CSS3 + Cloud Firestore + Firebase AI Logic)",
+  "scripts": {
+    "dev": "firebase serve --only hosting --port 5000",
+    "build": "echo No build step required: Vanilla JS/CSS/HTML files in public/ are ready to serve.",
+    "deploy": "firebase deploy --only firestore,hosting --project it-quiz-dd25e"
+  }
+}

@@ -1,0 +1,53 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /highscores/{scoreId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasAll([
+          'uid',
+          'playerName',
+          'track',
+          'topic',
+          'mode',
+          'score',
+          'totalQuestions',
+          'percentage',
+          'timeSpentSeconds',
+          'createdAt'
+        ])
+        && request.resource.data.playerName is string
+        && request.resource.data.playerName.size() >= 1
+        && request.resource.data.playerName.size() <= 32
+        && request.resource.data.track in ['all', 'a-plus', 'network-plus', 'az-900', 'custom']
+        && request.resource.data.topic is string
+        && request.resource.data.topic.size() >= 1
+        && request.resource.data.topic.size() <= 64
+        && request.resource.data.mode in ['study', 'exam']
+        && request.resource.data.score is int
+        && request.resource.data.totalQuestions is int
+        && request.resource.data.totalQuestions >= 1
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= request.resource.data.totalQuestions
+        && request.resource.data.percentage is number
+        && request.resource.data.percentage >= 0
+        && request.resource.data.percentage <= 100
+        && request.resource.data.timeSpentSeconds is number
+        && request.resource.data.timeSpentSeconds >= 0;
+      allow update, delete: if false;
+    }
+
+    match /customExams/{examId} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.examName is string
+        && request.resource.data.examName.size() >= 2
+        && request.resource.data.examName.size() <= 80
+        && request.resource.data.questions is list;
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "highscores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "track", "order": "ASCENDING" },
+        { "fieldPath": "percentage", "order": "DESCENDING" },
+        { "fieldPath": "timeSpentSeconds", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "highscores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "percentage", "order": "DESCENDING" },
+        { "fieldPath": "timeSpentSeconds", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

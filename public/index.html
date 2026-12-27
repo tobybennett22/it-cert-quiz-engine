@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Pro Certification Quiz Engine | CompTIA &amp; Azure Simulator</title>
+  <meta name="description" content="Interactive CompTIA A+, Network+, and Microsoft Azure Fundamentals (AZ-900) exam preparation simulator with instant scoring, detailed explanations, and Firestore-backed leaderboards." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=9" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--top" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--bottom" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <button type="button" class="brand" id="brand-home-btn" aria-label="Return to home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">IT Pro CertEngine</span>
+          <span class="brand-sub">CompTIA &amp; Azure Simulator</span>
+        </span>
+      </button>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-btn is-active" data-nav="home">Simulator</button>
+        <button type="button" class="nav-btn" data-nav="leaderboard">Leaderboard</button>
+        <div class="sync-pill" id="sync-status" title="Cloud Firestore connection status">
+          <span class="sync-dot"></span>
+          <span class="sync-label">Connecting...</span>
+        </div>
+        <div class="auth-bar" id="auth-bar">
+          <button type="button" class="btn btn-secondary btn-sm" id="header-signin-btn">Sign In</button>
+          <div class="auth-user-pill" id="auth-user-pill" hidden>
+            <span class="auth-user-dot" aria-hidden="true"></span>
+            <span class="auth-user-name" id="auth-user-name">User</span>
+            <button type="button" class="auth-signout-btn" id="header-signout-btn" title="Sign out">Sign Out</button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== HOME / CONFIG VIEW ==================== -->
+    <section id="view-home" class="view is-active" aria-labelledby="home-heading">
+      <div class="hero">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span>Exam Readiness Simulator &bull; Randomized Banks</span>
+        </div>
+        <h1 id="home-heading" class="hero-title">
+          Master <span class="text-gradient">CompTIA</span> &amp; <span class="text-gradient-azure">Azure</span> Certifications
+        </h1>
+        <p class="hero-subtitle">
+          High-performance exam simulator with instant scoring, deep technical explanations for every answer, and persistent cloud leaderboards powered by Firestore.
+        </p>
+      </div>
+
+      <div class="personal-stats" id="personal-stats-bar">
+        <div class="stat-chip">
+          <span class="stat-chip-label">Sessions Completed</span>
+          <span class="stat-chip-value" id="stat-sessions">0</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-chip-label">Personal Best</span>
+          <span class="stat-chip-value" id="stat-best">--%</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-chip-label">Avg Accuracy</span>
+          <span class="stat-chip-value" id="stat-avg">--%</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-chip-label">Question Bank</span>
+          <span class="stat-chip-value" id="stat-bank-size">45 Qs</span>
+        </div>
+      </div>
+
+      <div class="panel setup-panel">
+        <div class="panel-header">
+          <h2>1. Select Certification Track</h2>
+          <span class="panel-hint">Questions &amp; options shuffle on every run</span>
+        </div>
+
+        <div class="track-grid" id="track-selector" role="radiogroup" aria-label="Certification Track">
+          <button type="button" class="track-card is-selected" data-track="all" role="radio" aria-checked="true">
+            <div class="track-card-top">
+              <span class="track-badge badge-all">MIXED</span>
+              <span class="track-count" data-count="all">45 Qs</span>
+            </div>
+            <h3>All Tracks Combined</h3>
+            <p>Full-stack IT &amp; Cloud readiness across Hardware, Networking, and Azure Cloud.</p>
+          </button>
+
+          <button type="button" class="track-card" data-track="a-plus" role="radio" aria-checked="false">
+            <div class="track-card-top">
+              <span class="track-badge badge-aplus">220-1101/1102</span>
+              <span class="track-count" data-count="a-plus">15 Qs</span>
+            </div>
+            <h3>CompTIA A+</h3>
+            <p>Hardware, BIOS/UEFI, storage, OS troubleshooting, virtualization &amp; security.</p>
+          </button>
+
+          <button type="button" class="track-card" data-track="network-plus" role="radio" aria-checked="false">
+            <div class="track-card-top">
+              <span class="track-badge badge-netplus">N10-008/009</span>
+              <span class="track-count" data-count="network-plus">15 Qs</span>
+            </div>
+            <h3>CompTIA Network+</h3>
+            <p>OSI model, subnetting, ports, VLANs, DNS/DHCP, routing &amp; packet diagnostics.</p>
+          </button>
+
+          <button type="button" class="track-card" data-track="az-900" role="radio" aria-checked="false">
+            <div class="track-card-top">
+              <span class="track-badge badge-azure">AZ-900</span>
+              <span class="track-count" data-count="az-900">15 Qs</span>
+            </div>
+            <h3>Azure Fundamentals</h3>
+            <p>Cloud models, Azure architecture, compute/network/storage, RBAC &amp; Entra ID.</p>
+          </button>
+
+          <button type="button" class="track-card track-card--wide" data-track="custom" role="radio" aria-checked="false">
+            <div class="track-card-top">
+              <span class="track-badge badge-custom">AI EXAM BUILDER</span>
+              <span class="track-count">Unique per run</span>
+            </div>
+            <h3>Custom Certification / Exam</h3>
+            <p>Enter any IT or Cloud certification (e.g., Security+ SY0-701, AWS SAA-C03, CCNA, AZ-104) to generate a unique exam tailored to you via Firebase AI.</p>
+          </button>
+        </div>
+
+        <div class="topic-section" id="topic-section">
+          <div class="topic-header">
+            <span class="config-label" id="topic-selector-label">2. Focus Topic (Optional)</span>
+            <span class="topic-pool-info" id="topic-pool-info">45 questions available</span>
+          </div>
+          <div class="topic-pills" id="topic-selector" role="radiogroup" aria-labelledby="topic-selector-label">
+            <!-- Populated dynamically based on selected track -->
+          </div>
+        </div>
+
+        <div class="custom-exam-section" id="custom-exam-section" hidden>
+          <div class="custom-exam-grid">
+            <div class="field-group">
+              <label for="custom-exam-input" class="config-label">Target Certification or Exam</label>
+              <input
+                type="text"
+                id="custom-exam-input"
+                class="field-input"
+                maxlength="80"
+                placeholder="e.g. CompTIA Security+ SY0-701, AWS SAA-C03, CCNA 200-301"
+              />
+            </div>
+            <div class="field-group">
+              <label for="custom-focus-input" class="config-label">Focus Area (Optional)</label>
+              <input
+                type="text"
+                id="custom-focus-input"
+                class="field-input"
+                maxlength="64"
+                placeholder="e.g. IAM, Subnetting, Zero Trust"
+              />
+            </div>
+          </div>
+          <div class="preset-row">
+            <span class="preset-label">Quick presets:</span>
+            <button type="button" class="preset-chip" data-preset="CompTIA Security+ SY0-701">Security+ SY0-701</button>
+            <button type="button" class="preset-chip" data-preset="AWS Solutions Architect SAA-C03">AWS SAA-C03</button>
+            <button type="button" class="preset-chip" data-preset="Cisco CCNA 200-301">CCNA 200-301</button>
+            <button type="button" class="preset-chip" data-preset="Azure Administrator AZ-104">Azure AZ-104</button>
+            <button type="button" class="preset-chip" data-preset="CompTIA Linux+ XK0-005">Linux+ XK0-005</button>
+          </div>
+          <p class="custom-exam-error" id="custom-exam-error" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="config-row">
+          <div class="config-group">
+            <span class="config-label" id="count-selector-label">3. Question Count</span>
+            <div class="segmented-control" id="count-selector" role="radiogroup" aria-labelledby="count-selector-label">
+              <button type="button" class="seg-btn" data-count="5">5</button>
+              <button type="button" class="seg-btn is-selected" data-count="10">10</button>
+              <button type="button" class="seg-btn" data-count="15">15</button>
+              <button type="button" class="seg-btn" data-count="max">Max</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label" id="mode-selector-label">4. Simulation Mode</span>
+            <div class="segmented-control" id="mode-selector" role="radiogroup" aria-labelledby="mode-selector-label">
+              <button type="button" class="seg-btn is-selected" data-mode="study" title="Untimed with instant explanations">
+                Study Mode
+              </button>
+              <button type="button" class="seg-btn" data-mode="exam" title="Timed exam simulator (90s per question)">
+                Exam Simulator
+              </button>
+            </div>
+          </div>
+
+          <div class="config-action">
+            <button type="button" class="btn btn-primary btn-lg" id="start-quiz-btn">
+              <span>Launch Simulator</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== QUIZ VIEW ==================== -->
+    <section id="view-quiz" class="view" aria-live="polite">
+      <div class="quiz-hud">
+        <div class="hud-left">
+          <span class="hud-track-badge" id="hud-track">CompTIA A+</span>
+          <span class="hud-counter" id="hud-counter">01 / 10</span>
+        </div>
+        <div class="hud-right">
+          <div class="hud-pill hud-streak" id="hud-streak" title="Current answer streak">
+            <span>Streak:</span>
+            <strong id="hud-streak-val">0</strong>
+          </div>
+          <div class="hud-pill hud-score" title="Current score">
+            <span>Score:</span>
+            <strong id="hud-score-val">0</strong>
+          </div>
+          <div class="hud-pill hud-timer" id="hud-timer" title="Elapsed or remaining time">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <strong id="hud-timer-val">00:00</strong>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="quit-quiz-btn">Exit</button>
+        </div>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="quiz-progress-bar">
+        <div class="progress-fill" id="quiz-progress-fill"></div>
+      </div>
+
+      <article class="panel question-card" id="question-card">
+        <div class="question-meta">
+          <span class="domain-tag" id="question-domain">Domain</span>
+          <span class="difficulty-tag" id="question-difficulty">Core</span>
+        </div>
+
+        <h2 class="question-text" id="question-text">Loading question...</h2>
+
+        <div class="options-list" id="options-list" role="radiogroup" aria-label="Answer choices">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="explanation-box" id="explanation-box" hidden>
+          <div class="explanation-header" id="explanation-header">
+            <span class="explanation-status" id="explanation-status">Correct</span>
+            <span class="explanation-domain" id="explanation-track-label"></span>
+          </div>
+          <p class="explanation-body" id="explanation-text"></p>
+          <div class="explanation-actions">
+            <span class="kbd-hint">Press <kbd>Enter</kbd> to continue</span>
+            <button type="button" class="btn btn-primary" id="next-question-btn">Next Question</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== RESULTS VIEW ==================== -->
+    <section id="view-results" class="view" aria-labelledby="results-heading">
+      <div class="panel results-hero">
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 140 140" aria-hidden="true">
+            <circle class="score-ring-bg" cx="70" cy="70" r="58"></circle>
+            <circle class="score-ring-fill" id="score-ring-fill" cx="70" cy="70" r="58"></circle>
+          </svg>
+          <div class="score-ring-center">
+            <span class="score-ring-pct" id="results-pct">0%</span>
+            <span class="score-ring-label">Accuracy</span>
+          </div>
+        </div>
+
+        <div class="results-summary">
+          <div class="result-status-badge" id="results-pass-badge">EXAM READY</div>
+          <h2 id="results-heading">Simulation Complete</h2>
+          <p class="results-subtitle" id="results-subtitle">You answered 0 out of 0 questions correctly.</p>
+
+          <div class="results-metrics">
+            <div class="metric-box">
+              <span class="metric-label">Raw Score</span>
+              <span class="metric-val" id="res-raw-score">0 / 0</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Time Spent</span>
+              <span class="metric-val" id="res-time">00:00</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Best Streak</span>
+              <span class="metric-val" id="res-streak">0</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Track</span>
+              <span class="metric-val" id="res-track">All</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <div class="panel">
+          <h3>Domain Breakdown</h3>
+          <div class="domain-bars" id="domain-breakdown">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Save to Cloud Leaderboard</h3>
+          <p class="panel-desc">Sign in with Firebase Auth to record your verified score on the global leaderboard.</p>
+
+          <div class="auth-gate" id="save-auth-gate">
+            <button type="button" class="btn btn-primary btn-sm" id="results-google-signin-btn">
+              Sign in with Google
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="results-guest-signin-btn">
+              Continue as Guest
+            </button>
+          </div>
+
+          <form id="save-score-form" class="save-score-form" hidden>
+            <p class="signed-in-note" id="signed-in-note"></p>
+            <div class="input-group">
+              <label for="player-name-input" class="sr-only">Callsign or Name</label>
+              <input
+                type="text"
+                id="player-name-input"
+                maxlength="32"
+                placeholder="Enter your callsign (e.g. NetNinja)"
+                required
+                autocomplete="name"
+              />
+              <button type="submit" class="btn btn-primary" id="save-score-btn">Save Score</button>
+            </div>
+            <p class="form-feedback" id="save-score-feedback" aria-live="polite"></p>
+          </form>
+
+          <div class="results-cta-row">
+            <button type="button" class="btn btn-secondary" id="retake-btn">Retake Track</button>
+            <button type="button" class="btn btn-ghost" id="new-config-btn">New Setup</button>
+            <button type="button" class="btn btn-ghost" id="goto-leaderboard-btn">Leaderboard</button>
+          </div>
+
+          <div class="cert-actions-panel">
+            <span class="cert-actions-title">Certificate &amp; LinkedIn Sharing</span>
+            <div class="cert-actions-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="print-cert-btn">Print / Save PDF</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="download-cert-btn">Download PNG</button>
+              <button type="button" class="btn btn-linkedin btn-sm" id="linkedin-share-btn">Share on LinkedIn</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="linkedin-profile-btn">Add to Profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel review-panel">
+        <div class="panel-header">
+          <h3>Answer Review &amp; Explanations</h3>
+          <div class="segmented-control segmented-sm" id="review-filter">
+            <button type="button" class="seg-btn is-selected" data-filter="all">All</button>
+            <button type="button" class="seg-btn" data-filter="missed">Missed Only</button>
+          </div>
+        </div>
+        <div class="review-list" id="review-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEADERBOARD VIEW ==================== -->
+    <section id="view-leaderboard" class="view" aria-labelledby="leaderboard-heading">
+      <div class="panel">
+        <div class="panel-header leaderboard-header">
+          <div>
+            <h2 id="leaderboard-heading">Global High Scores</h2>
+            <p class="panel-desc">Persistent exam simulator rankings stored in Cloud Firestore.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-leaderboard-btn">
+            Refresh
+          </button>
+        </div>
+
+        <div class="leaderboard-filters" id="leaderboard-filters">
+          <button type="button" class="filter-pill is-active" data-track="all">All Tracks</button>
+          <button type="button" class="filter-pill" data-track="a-plus">CompTIA A+</button>
+          <button type="button" class="filter-pill" data-track="network-plus">Network+</button>
+          <button type="button" class="filter-pill" data-track="az-900">Azure AZ-900</button>
+          <button type="button" class="filter-pill" data-track="custom">Custom Exams</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Callsign</th>
+                <th>Track</th>
+                <th>Mode</th>
+                <th>Score</th>
+                <th>Accuracy</th>
+                <th>Time</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody">
+              <tr>
+                <td colspan="8" class="table-empty">Loading leaderboard...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card panel">
+      <div class="modal-header">
+        <h3 id="auth-modal-title">Sign In to Save Scores</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="auth-modal-close" aria-label="Close">Close</button>
+      </div>
+      <p class="panel-desc">Authenticate with Firebase to post your scores to the global leaderboard.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="modal-google-signin-btn">Sign in with Google</button>
+        <button type="button" class="btn btn-secondary" id="modal-guest-signin-btn">Continue as Guest</button>
+      </div>
+      <p class="form-feedback is-error" id="auth-modal-error" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <section id="printable-certificate" class="printable-certificate" aria-hidden="true">
+    <div class="cert-frame">
+      <div class="cert-top-bar">
+        <span class="cert-org">IT PRO CERTENGINE</span>
+        <span class="cert-id" id="cert-print-id">ID: CERT-000000</span>
+      </div>
+      <p class="cert-kicker">CERTIFICATE OF EXAM READINESS</p>
+      <h1 class="cert-title" id="cert-print-track">CompTIA &amp; Azure Readiness</h1>
+      <p class="cert-presented">This certifies that</p>
+      <h2 class="cert-recipient" id="cert-print-name">IT Candidate</h2>
+      <p class="cert-statement" id="cert-print-statement">
+        has completed the certification simulation with an accuracy of 0% (0/0).
+      </p>
+      <div class="cert-meta-row">
+        <div>
+          <span class="cert-meta-label">DATE ISSUED</span>
+          <strong id="cert-print-date">--</strong>
+        </div>
+        <div>
+          <span class="cert-meta-label">ACCURACY</span>
+          <strong id="cert-print-score">0%</strong>
+        </div>
+        <div>
+          <span class="cert-meta-label">MODE</span>
+          <strong id="cert-print-mode">Study Mode</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Built for CompTIA A+, Network+ &amp; Azure AZ-900 exam readiness &mdash; aim for 75%+ consistently before exam day.</span>
+      <span>Study smart &bull; Review every explanation &bull; Track your progress</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js?v=9"></script>
+</body>
+</html>
