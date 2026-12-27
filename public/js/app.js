@@ -23,8 +23,7 @@ const state = {
   currentUser: null,
   customExamName: '',
   isGenerating: false,
-  lastCertData: null
-};
+  lastCertData: null,
 
   // Active quiz state
   questions: [],
